@@ -1,0 +1,765 @@
+<!doctype html>
+<html lang="ar" dir="rtl" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>مغامرة المصفوفات</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&amp;display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Tajawal', sans-serif; }
+    html, body { height: 100%; margin: 0; }
+
+    @keyframes floatUp {
+      0% { transform: translateY(20px); opacity: 0; }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 20px rgba(99, 102, 241, 0.3); }
+      50% { box-shadow: 0 0 40px rgba(99, 102, 241, 0.6); }
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    @keyframes confetti-fall {
+      0% { transform: translateY(-10px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(60px) rotate(360deg); opacity: 0; }
+    }
+    @keyframes slideIn {
+      from { transform: translateX(30px); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    @keyframes bounceIn {
+      0% { transform: scale(0.3); opacity: 0; }
+      50% { transform: scale(1.05); }
+      70% { transform: scale(0.95); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes starBurst {
+      0% { transform: scale(0) rotate(0deg); opacity: 1; }
+      100% { transform: scale(1.5) rotate(180deg); opacity: 0; }
+    }
+
+    .float-up { animation: floatUp 0.5s ease-out forwards; }
+    .shake-anim { animation: shake 0.5s ease-in-out; }
+    .bounce-in { animation: bounceIn 0.6s ease-out forwards; }
+    .slide-in { animation: slideIn 0.4s ease-out forwards; }
+
+    .code-block {
+      background: #1e1e2e;
+      border-radius: 12px;
+      padding: 16px 20px;
+      font-family: 'Courier New', monospace;
+      direction: ltr;
+      text-align: left;
+      color: #cdd6f4;
+      font-size: 14px;
+      line-height: 1.8;
+      overflow-x: auto;
+      border: 1px solid #313244;
+    }
+    .code-keyword { color: #cba6f7; font-weight: bold; }
+    .code-string { color: #a6e3a1; }
+    .code-number { color: #fab387; }
+    .code-comment { color: #6c7086; font-style: italic; }
+    .code-func { color: #89b4fa; }
+    .code-var { color: #f9e2af; }
+    .code-bracket { color: #f38ba8; }
+
+    .option-btn {
+      transition: all 0.25s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .option-btn:hover {
+      transform: translateY(-3px);
+    }
+    .option-btn.correct {
+      background: linear-gradient(135deg, #059669, #10b981) !important;
+      color: white !important;
+      border-color: #059669 !important;
+      animation: bounceIn 0.4s ease;
+    }
+    .option-btn.wrong {
+      background: linear-gradient(135deg, #dc2626, #ef4444) !important;
+      color: white !important;
+      border-color: #dc2626 !important;
+      animation: shake 0.5s ease;
+    }
+
+    .progress-fill {
+      transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .level-card {
+      transition: all 0.3s ease;
+    }
+    .level-card:hover {
+      transform: translateY(-5px);
+    }
+
+    .toast-msg {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1000;
+      padding: 12px 24px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 16px;
+      animation: floatUp 0.4s ease, floatUp 0.4s ease 2s reverse forwards;
+      pointer-events: none;
+    }
+
+    .array-visual {
+      display: flex;
+      gap: 4px;
+      direction: ltr;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .array-cell {
+      width: 52px;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 15px;
+      font-family: 'Courier New', monospace;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+    .array-cell .cell-index {
+      position: absolute;
+      bottom: -18px;
+      font-size: 10px;
+      font-weight: 500;
+      opacity: 0.6;
+    }
+
+    .xp-bar-container {
+      height: 8px;
+      border-radius: 9999px;
+      overflow: hidden;
+    }
+    .xp-bar-fill {
+      height: 100%;
+      border-radius: 9999px;
+      transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #4a4a6a; border-radius: 3px; }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+ </head>
+ <body class="h-full">
+  <div id="app" class="h-full w-full overflow-auto" style="background: linear-gradient(135deg, #0f0f23 0%, #1a1a3e 50%, #0f0f23 100%);"><!-- Toast Container -->
+   <div id="toast-container"></div><!-- Stars Background -->
+   <div id="stars-bg" style="position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:hidden;"></div><!-- Main Content -->
+   <div class="relative z-10 max-w-3xl mx-auto px-4 py-6"><!-- Header -->
+    <header class="text-center mb-6 float-up">
+     <div class="inline-flex items-center gap-2 mb-3 px-4 py-1.5 rounded-full" style="background: rgba(99,102,241,0.15); border: 1px solid rgba(99,102,241,0.3);"><span style="color: #a5b4fc; font-size: 13px; font-weight: 600;">🎮 لعبة تعليمية تفاعلية</span>
+     </div>
+     <h1 id="main-title" class="text-3xl md:text-4xl font-black mb-2" style="color: #e0e7ff; letter-spacing: -0.5px;">مغامرة المصفوفات 🧩</h1>
+     <p id="welcome-text" class="text-base" style="color: #94a3b8;">تعلّم المصفوفات بطريقة ممتعة!</p>
+    </header><!-- Stats Bar -->
+    <div class="flex items-center justify-between mb-5 px-4 py-3 rounded-2xl float-up" style="background: rgba(30,30,60,0.8); border: 1px solid rgba(99,102,241,0.2); animation-delay: 0.1s;">
+     <div class="flex items-center gap-4">
+      <div class="flex items-center gap-1.5"><span style="font-size: 18px;">⭐</span> <span id="xp-display" class="font-bold text-lg" style="color: #fbbf24;">0</span> <span style="color: #6b7280; font-size: 12px;">XP</span>
+      </div>
+      <div class="flex items-center gap-1.5"><span style="font-size: 18px;">🔥</span> <span id="streak-display" class="font-bold text-lg" style="color: #f97316;">0</span>
+      </div>
+     </div>
+     <div class="flex items-center gap-1.5"><span style="color: #94a3b8; font-size: 13px;">المستوى</span> <span id="level-badge" class="font-black text-lg px-2.5 py-0.5 rounded-lg" style="background: linear-gradient(135deg, #6366f1, #8b5cf6); color: white; font-size: 14px;">1</span>
+     </div>
+    </div><!-- XP Progress Bar -->
+    <div class="mb-6 px-1 float-up" style="animation-delay: 0.15s;">
+     <div class="flex justify-between mb-1"><span style="color: #6b7280; font-size: 11px;">التقدم للمستوى التالي</span> <span id="xp-progress-text" style="color: #a5b4fc; font-size: 11px;">0 / 100 XP</span>
+     </div>
+     <div class="xp-bar-container" style="background: rgba(99,102,241,0.15);">
+      <div id="xp-bar" class="xp-bar-fill" style="width: 0%; background: linear-gradient(90deg, #6366f1, #a78bfa);"></div>
+     </div>
+    </div><!-- Level Selection Screen -->
+    <div id="screen-levels" class="float-up" style="animation-delay: 0.2s;">
+     <h2 class="text-xl font-bold mb-4 text-center" style="color: #c7d2fe;">📚 اختر المرحلة</h2>
+     <div class="grid gap-4" id="levels-grid"></div>
+    </div><!-- Lesson Screen -->
+    <div id="screen-lesson" class="hidden">
+     <div class="mb-4"><button onclick="goBack()" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-semibold transition-all hover:opacity-80" style="color: #a5b4fc; background: rgba(99,102,241,0.1);"> <i data-lucide="arrow-right" style="width:16px;height:16px;"></i> العودة للمراحل </button>
+     </div>
+     <div id="lesson-container" class="rounded-2xl p-5 md:p-6" style="background: rgba(30,30,60,0.7); border: 1px solid rgba(99,102,241,0.2);"><!-- Lesson content injected here -->
+     </div>
+    </div><!-- Quiz Screen -->
+    <div id="screen-quiz" class="hidden">
+     <div class="mb-4 flex items-center justify-between"><button onclick="goBack()" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-semibold transition-all hover:opacity-80" style="color: #a5b4fc; background: rgba(99,102,241,0.1);"> <i data-lucide="arrow-right" style="width:16px;height:16px;"></i> العودة </button>
+      <div class="flex items-center gap-2"><span id="quiz-progress-label" style="color: #94a3b8; font-size: 13px;"></span>
+      </div>
+     </div><!-- Progress Bar -->
+     <div class="mb-5 rounded-full overflow-hidden" style="height: 6px; background: rgba(99,102,241,0.15);">
+      <div id="quiz-progress-bar" class="progress-fill rounded-full" style="height: 100%; background: linear-gradient(90deg, #6366f1, #a78bfa); width: 0%;"></div>
+     </div>
+     <div id="quiz-container" class="rounded-2xl p-5 md:p-6" style="background: rgba(30,30,60,0.7); border: 1px solid rgba(99,102,241,0.2);"><!-- Quiz content injected here -->
+     </div>
+    </div><!-- Results Screen -->
+    <div id="screen-results" class="hidden">
+     <div id="results-container" class="rounded-2xl p-6 md:p-8 text-center" style="background: rgba(30,30,60,0.7); border: 1px solid rgba(99,102,241,0.2);">
+     </div>
+    </div>
+   </div>
+  </div>
+  <script>
+// ========== GAME DATA ==========
+const levels = [
+  {
+    id: 1,
+    title: "أساسيات المصفوفات",
+    icon: "📦",
+    desc: "تعرّف على المصفوفات وكيف تُنشئها",
+    color: "#6366f1",
+    lesson: {
+      sections: [
+        {
+          title: "ما هي المصفوفة (Array)؟ 🤔",
+          text: "المصفوفة هي مثل <b>صندوق كبير</b> فيه عدة خانات، كل خانة تحتوي على قيمة. بدل ما تسوّي متغير لكل عنصر، تحطهم كلهم في مصفوفة وحدة!",
+          code: `<span class="code-comment">// بدون مصفوفة ❌</span>\n<span class="code-keyword">let</span> <span class="code-var">fruit1</span> = <span class="code-string">"تفاح"</span>;\n<span class="code-keyword">let</span> <span class="code-var">fruit2</span> = <span class="code-string">"موز"</span>;\n<span class="code-keyword">let</span> <span class="code-var">fruit3</span> = <span class="code-string">"برتقال"</span>;\n\n<span class="code-comment">// مع مصفوفة ✅</span>\n<span class="code-keyword">let</span> <span class="code-var">fruits</span> = <span class="code-bracket">[</span><span class="code-string">"تفاح"</span>, <span class="code-string">"موز"</span>, <span class="code-string">"برتقال"</span><span class="code-bracket">]</span>;`,
+          visual: { type: "array", data: ["تفاح", "موز", "برتقال"] }
+        },
+        {
+          title: "الوصول للعناصر بالـ Index 🔢",
+          text: "كل عنصر في المصفوفة له <b>رقم ترتيب (index)</b> يبدأ من <b>صفر</b> وليس واحد! يعني أول عنصر ترتيبه 0.",
+          code: `<span class="code-keyword">let</span> <span class="code-var">colors</span> = <span class="code-bracket">[</span><span class="code-string">"أحمر"</span>, <span class="code-string">"أزرق"</span>, <span class="code-string">"أخضر"</span><span class="code-bracket">]</span>;\n\n<span class="code-func">console.log</span>(<span class="code-var">colors</span>[<span class="code-number">0</span>]); <span class="code-comment">// "أحمر"</span>\n<span class="code-func">console.log</span>(<span class="code-var">colors</span>[<span class="code-number">1</span>]); <span class="code-comment">// "أزرق"</span>\n<span class="code-func">console.log</span>(<span class="code-var">colors</span>[<span class="code-number">2</span>]); <span class="code-comment">// "أخضر"</span>`,
+          visual: { type: "array-indexed", data: ["أحمر", "أزرق", "أخضر"] }
+        }
+      ]
+    },
+    quiz: [
+      {
+        q: "كيف ننشئ مصفوفة تحتوي على الأرقام 1, 2, 3؟",
+        code: `<span class="code-keyword">let</span> <span class="code-var">nums</span> = ???`,
+        options: ["[1, 2, 3]", "(1, 2, 3)", "{1, 2, 3}", "\"1, 2, 3\""],
+        correct: 0,
+        hint: "المصفوفة تُكتب بين أقواس مربعة [ ]"
+      },
+      {
+        q: "ما هو ناتج الكود التالي؟",
+        code: `<span class="code-keyword">let</span> <span class="code-var">arr</span> = <span class="code-bracket">[</span><span class="code-string">"أ"</span>, <span class="code-string">"ب"</span>, <span class="code-string">"ج"</span><span class="code-bracket">]</span>;\n<span class="code-func">console.log</span>(<span class="code-var">arr</span>[<span class="code-number">0</span>]);`,
+        options: ["\"ب\"", "\"أ\"", "\"ج\"", "خطأ"],
+        correct: 1,
+        hint: "تذكر: الترتيب يبدأ من 0!"
+      },
+      {
+        q: "ما هو index العنصر \"موز\" في هذه المصفوفة؟",
+        code: `<span class="code-keyword">let</span> <span class="code-var">fruits</span> = <span class="code-bracket">[</span><span class="code-string">"تفاح"</span>, <span class="code-string">"موز"</span>, <span class="code-string">"عنب"</span><span class="code-bracket">]</span>;`,
+        options: ["0", "1", "2", "3"],
+        correct: 1,
+        hint: "ابدأ العد من صفر: تفاح=0, موز=?"
+      },
+      {
+        q: "ما طول هذه المصفوفة (length)؟",
+        code: `<span class="code-keyword">let</span> <span class="code-var">x</span> = <span class="code-bracket">[</span><span class="code-number">10</span>, <span class="code-number">20</span>, <span class="code-number">30</span>, <span class="code-number">40</span><span class="code-bracket">]</span>;`,
+        options: ["3", "4", "5", "0"],
+        correct: 1,
+        hint: "عدّ العناصر الموجودة!"
+      }
+    ]
+  },
+  {
+    id: 2,
+    title: "المصفوفات مع if",
+    icon: "🔀",
+    desc: "ادمج المصفوفات مع الشروط",
+    color: "#8b5cf6",
+    lesson: {
+      sections: [
+        {
+          title: "فحص عناصر المصفوفة بـ if 🧐",
+          text: "نقدر نستخدم <b>if</b> عشان نفحص قيمة عنصر معين في المصفوفة ونتخذ قرار بناءً عليه.",
+          code: `<span class="code-keyword">let</span> <span class="code-var">grades</span> = <span class="code-bracket">[</span><span class="code-number">90</span>, <span class="code-number">45</span>, <span class="code-number">78</span><span class="code-bracket">]</span>;\n\n<span class="code-keyword">if</span> (<span class="code-var">grades</span>[<span class="code-number">0</span>] >= <span class="code-number">50</span>) {\n  <span class="code-func">console.log</span>(<span class="code-string">"ناجح! 🎉"</span>);\n} <span class="code-keyword">else</span> {\n  <span class="code-func">console.log</span>(<span class="code-string">"راسب 😢"</span>);\n}`,
+          visual: { type: "array-highlight", data: [90, 45, 78], highlight: 0, label: "grades[0] = 90 ≥ 50 ✅" }
+        },
+        {
+          title: "فحص طول المصفوفة 📏",
+          text: "نقدر نفحص إذا المصفوفة <b>فاضية</b> أو فيها عناصر باستخدام <b>.length</b> مع <b>if</b>.",
+          code: `<span class="code-keyword">let</span> <span class="code-var">cart</span> = <span class="code-bracket">[</span><span class="code-string">"قلم"</span>, <span class="code-string">"دفتر"</span><span class="code-bracket">]</span>;\n\n<span class="code-keyword">if</span> (<span class="code-var">cart</span>.<span class="code-func">length</span> > <span class="code-number">0</span>) {\n  <span class="code-func">console.log</span>(<span class="code-string">"السلة فيها "</span> + <span class="code-var">cart</span>.<span class="code-func">length</span> + <span class="code-string">" منتجات"</span>);\n} <span class="code-keyword">else</span> {\n  <span class="code-func">console.log</span>(<span class="code-string">"السلة فاضية!"</span>);\n}\n<span class="code-comment">// النتيجة: "السلة فيها 2 منتجات"</span>`,
+          visual: null
+        }
+      ]
+    },
+    quiz: [
+      {
+        q: "ما ناتج هذا الكود؟",
+        code: `<span class="code-keyword">let</span> <span class="code-var">nums</span> = <span class="code-bracket">[</span><span class="code-number">5</span>, <span class="code-number">12</span>, <span class="code-number">3</span><span class="code-bracket">]</span>;\n<span class="code-keyword">if</span> (<span class="code-var">nums</span>[<span class="code-number">1</span>] > <span class="code-number">10</span>) {\n  <span class="code-func">console.log</span>(<span class="code-string">"كبير"</span>);\n} <span class="code-keyword">else</span> {\n  <span class="code-func">console.log</span>(<span class="code-string">"صغير"</span>);\n}`,
+        options: ["\"صغير\"", "\"كبير\"", "خطأ", "undefined"],
+        correct: 1,
+        hint: "nums[1] = 12، وهل 12 > 10؟"
+      },
+      {
+        q: "ما ناتج هذا الكود؟",
+        code: `<span class="code-keyword">let</span> <span class="code-var">arr</span> = <span class="code-bracket">[]</span>;\n<span class="code-keyword">if</span> (<span class="code-var">arr</span>.<span class="code-func">length</span> === <span class="code-number">0</span>) {\n  <span class="code-func">console.log</span>(<span class="code-string">"فاضي"</span>);\n}`,
+        options: ["\"فاضي\"", "لا شيء", "خطأ", "0"],
+        correct: 0,
+        hint: "المصفوفة فاضية، يعني length = 0"
+      },
+      {
+        q: "أي كود يفحص إذا أول عنصر يساوي \"تفاح\"؟",
+        code: `<span class="code-keyword">let</span> <span class="code-var">fruits</span> = <span class="code-bracket">[</span><span class="code-string">"تفاح"</span>, <span class="code-string">"موز"</span><span class="code-bracket">]</span>;`,
+        options: [
+          'if (fruits[0] === \"تفاح\")',
+          'if (fruits === \"تفاح\")',
+          'if (fruits[1] === \"تفاح\")',
+          'if (fruits.0 === \"تفاح\")'
+        ],
+        correct: 0,
+        hint: "أول عنصر ترتيبه 0"
+      },
+      {
+        q: "ما ناتج هذا الكود؟",
+        code: `<span class="code-keyword">let</span> <span class="code-var">scores</span> = <span class="code-bracket">[</span><span class="code-number">80</span>, <span class="code-number">40</span>, <span class="code-number">95</span><span class="code-bracket">]</span>;\n<span class="code-keyword">if</span> (<span class="code-var">scores</span>[<span class="code-number">2</span>] > <span class="code-var">scores</span>[<span class="code-number">0</span>]) {\n  <span class="code-func">console.log</span>(<span class="code-string">"الثالث أكبر"</span>);\n}`,
+        options: ["\"الثالث أكبر\"", "لا شيء", "خطأ", "\"الأول أكبر\""],
+        correct: 0,
+        hint: "scores[2]=95 و scores[0]=80"
+      }
+    ]
+  },
+  {
+    id: 3,
+    title: "المصفوفات مع for",
+    icon: "🔄",
+    desc: "استخدم حلقة for للمرور على المصفوفات",
+    color: "#ec4899",
+    lesson: {
+      sections: [
+        {
+          title: "المرور على المصفوفة بـ for 🚶",
+          text: "بدل ما نكتب كل عنصر يدوي، نستخدم <b>حلقة for</b> عشان نمر على كل عنصر تلقائياً!",
+          code: `<span class="code-keyword">let</span> <span class="code-var">names</span> = <span class="code-bracket">[</span><span class="code-string">"أحمد"</span>, <span class="code-string">"سارة"</span>, <span class="code-string">"خالد"</span><span class="code-bracket">]</span>;\n\n<span class="code-keyword">for</span> (<span class="code-keyword">let</span> <span class="code-var">i</span> = <span class="code-number">0</span>; <span class="code-var">i</span> < <span class="code-var">names</span>.<span class="code-func">length</span>; <span class="code-var">i</span>++) {\n  <span class="code-func">console.log</span>(<span class="code-var">names</span>[<span class="code-var">i</span>]);\n}\n<span class="code-comment">// أحمد</span>\n<span class="code-comment">// سارة</span>\n<span class="code-comment">// خالد</span>`,
+          visual: { type: "array-loop", data: ["أحمد", "سارة", "خالد"] }
+        },
+        {
+          title: "دمج for مع if داخل المصفوفة 🤝",
+          text: "القوة الحقيقية تظهر لما <b>ندمج for مع if</b> عشان نفلتر أو نبحث في المصفوفة!",
+          code: `<span class="code-keyword">let</span> <span class="code-var">ages</span> = <span class="code-bracket">[</span><span class="code-number">15</span>, <span class="code-number">22</span>, <span class="code-number">8</span>, <span class="code-number">30</span>, <span class="code-number">17</span><span class="code-bracket">]</span>;\n\n<span class="code-keyword">for</span> (<span class="code-keyword">let</span> <span class="code-var">i</span> = <span class="code-number">0</span>; <span class="code-var">i</span> < <span class="code-var">ages</span>.<span class="code-func">length</span>; <span class="code-var">i</span>++) {\n  <span class="code-keyword">if</span> (<span class="code-var">ages</span>[<span class="code-var">i</span>] >= <span class="code-number">18</span>) {\n    <span class="code-func">console.log</span>(<span class="code-var">ages</span>[<span class="code-var">i</span>] + <span class="code-string">" - بالغ ✅"</span>);\n  } <span class="code-keyword">else</span> {\n    <span class="code-func">console.log</span>(<span class="code-var">ages</span>[<span class="code-var">i</span>] + <span class="code-string">" - قاصر ❌"</span>);\n  }\n}`,
+          visual: { type: "array-filter", data: [15, 22, 8, 30, 17], threshold: 18 }
+        }
+      ]
+    },
+    quiz: [
+      {
+        q: "كم مرة تتكرر الحلقة؟",
+        code: `<span class="code-keyword">let</span> <span class="code-var">arr</span> = <span class="code-bracket">[</span><span class="code-string">"a"</span>, <span class="code-string">"b"</span>, <span class="code-string">"c"</span><span class="code-bracket">]</span>;\n<span class="code-keyword">for</span> (<span class="code-keyword">let</span> <span class="code-var">i</span>=<span class="code-number">0</span>; <span class="code-var">i</span><<span class="code-var">arr</span>.<span class="code-func">length</span>; <span class="code-var">i</span>++) {\n  <span class="code-func">console.log</span>(<span class="code-var">arr</span>[<span class="code-var">i</span>]);\n}`,
+        options: ["2", "3", "4", "1"],
+        correct: 1,
+        hint: "المصفوفة فيها 3 عناصر"
+      },
+      {
+        q: "ما آخر قيمة تُطبع؟",
+        code: `<span class="code-keyword">let</span> <span class="code-var">n</span> = <span class="code-bracket">[</span><span class="code-number">10</span>, <span class="code-number">20</span>, <span class="code-number">30</span><span class="code-bracket">]</span>;\n<span class="code-keyword">for</span> (<span class="code-keyword">let</span> <span class="code-var">i</span>=<span class="code-number">0</span>; <span class="code-var">i</span><<span class="code-var">n</span>.<span class="code-func">length</span>; <span class="code-var">i</span>++) {\n  <span class="code-func">console.log</span>(<span class="code-var">n</span>[<span class="code-var">i</span>]);\n}`,
+        options: ["10", "20", "30", "undefined"],
+        correct: 2,
+        hint: "الحلقة تمر من أول عنصر لآخر عنصر"
+      },
+      {
+        q: "كم رقم أكبر من 50 يُطبع؟",
+        code: `<span class="code-keyword">let</span> <span class="code-var">nums</span> = <span class="code-bracket">[</span><span class="code-number">30</span>, <span class="code-number">70</span>, <span class="code-number">10</span>, <span class="code-number">90</span><span class="code-bracket">]</span>;\n<span class="code-keyword">for</span> (<span class="code-keyword">let</span> <span class="code-var">i</span>=<span class="code-number">0</span>; <span class="code-var">i</span><<span class="code-var">nums</span>.<span class="code-func">length</span>; <span class="code-var">i</span>++) {\n  <span class="code-keyword">if</span> (<span class="code-var">nums</span>[<span class="code-var">i</span>] > <span class="code-number">50</span>) {\n    <span class="code-func">console.log</span>(<span class="code-var">nums</span>[<span class="code-var">i</span>]);\n  }\n}`,
+        options: ["1", "2", "3", "4"],
+        correct: 1,
+        hint: "70 > 50 ✅ و 90 > 50 ✅"
+      },
+      {
+        q: "ما ناتج هذا الكود؟",
+        code: `<span class="code-keyword">let</span> <span class="code-var">sum</span> = <span class="code-number">0</span>;\n<span class="code-keyword">let</span> <span class="code-var">arr</span> = <span class="code-bracket">[</span><span class="code-number">1</span>, <span class="code-number">2</span>, <span class="code-number">3</span><span class="code-bracket">]</span>;\n<span class="code-keyword">for</span> (<span class="code-keyword">let</span> <span class="code-var">i</span>=<span class="code-number">0</span>; <span class="code-var">i</span><<span class="code-var">arr</span>.<span class="code-func">length</span>; <span class="code-var">i</span>++) {\n  <span class="code-var">sum</span> += <span class="code-var">arr</span>[<span class="code-var">i</span>];\n}\n<span class="code-func">console.log</span>(<span class="code-var">sum</span>);`,
+        options: ["3", "5", "6", "123"],
+        correct: 2,
+        hint: "1 + 2 + 3 = ?"
+      }
+    ]
+  }
+];
+
+// ========== GAME STATE ==========
+let state = {
+  xp: 0,
+  streak: 0,
+  level: 1,
+  currentLevelId: null,
+  currentScreen: 'levels',
+  quizIndex: 0,
+  quizCorrect: 0,
+  answered: false,
+  completedLevels: []
+};
+
+// ========== ELEMENT SDK ==========
+const defaultConfig = {
+  game_title: "مغامرة المصفوفات 🧩",
+  welcome_text: "تعلّم المصفوفات بطريقة ممتعة!",
+  background_color: "#0f0f23",
+  surface_color: "#1e1e3c",
+  text_color: "#e0e7ff",
+  primary_action_color: "#6366f1",
+  secondary_action_color: "#8b5cf6",
+  font_family: "Tajawal",
+  font_size: 16
+};
+
+function applyConfig(config) {
+  const t = (k) => config[k] || defaultConfig[k];
+
+  document.getElementById('main-title').textContent = t('game_title');
+  document.getElementById('welcome-text').textContent = t('welcome_text');
+
+  const app = document.getElementById('app');
+  const bg = t('background_color');
+  app.style.background = `linear-gradient(135deg, ${bg} 0%, ${adjustColor(bg, 20)} 50%, ${bg} 100%)`;
+
+  document.querySelectorAll('.code-block').forEach(el => {
+    el.style.background = adjustColor(t('surface_color'), -10);
+  });
+
+  const font = t('font_family');
+  const baseSize = t('font_size');
+  document.querySelectorAll('h1, h2, h3, p, span, button, div').forEach(el => {
+    if (!el.closest('.code-block')) {
+      el.style.fontFamily = `${font}, Tajawal, sans-serif`;
+    }
+  });
+
+  const title = document.getElementById('main-title');
+  if (title) title.style.fontSize = `${baseSize * 2}px`;
+  const welcome = document.getElementById('welcome-text');
+  if (welcome) welcome.style.fontSize = `${baseSize}px`;
+}
+
+function adjustColor(hex, amount) {
+  hex = hex.replace('#', '');
+  let r = Math.min(255, Math.max(0, parseInt(hex.substring(0, 2), 16) + amount));
+  let g = Math.min(255, Math.max(0, parseInt(hex.substring(2, 4), 16) + amount));
+  let b = Math.min(255, Math.max(0, parseInt(hex.substring(4, 6), 16) + amount));
+  return `#${r.toString(16).padStart(2,'0')}${g.toString(16).padStart(2,'0')}${b.toString(16).padStart(2,'0')}`;
+}
+
+// ========== RENDER FUNCTIONS ==========
+function showScreen(name) {
+  ['levels', 'lesson', 'quiz', 'results'].forEach(s => {
+    document.getElementById('screen-' + s).classList.toggle('hidden', s !== name);
+  });
+  state.currentScreen = name;
+}
+
+function renderLevels() {
+  const grid = document.getElementById('levels-grid');
+  grid.innerHTML = '';
+  levels.forEach((lvl, idx) => {
+    const completed = state.completedLevels.includes(lvl.id);
+    const locked = idx > 0 && !state.completedLevels.includes(levels[idx-1].id);
+    const card = document.createElement('div');
+    card.className = 'level-card rounded-2xl p-5 cursor-pointer slide-in';
+    card.style.cssText = `background: rgba(30,30,60,0.7); border: 2px solid ${completed ? '#10b981' : locked ? '#374151' : lvl.color}40; animation-delay: ${idx * 0.1}s; ${locked ? 'opacity:0.5;pointer-events:none;' : ''}`;
+    card.innerHTML = `
+      <div class="flex items-center gap-4">
+        <div class="text-4xl">${locked ? '🔒' : lvl.icon}</div>
+        <div class="flex-1">
+          <div class="flex items-center gap-2 mb-1">
+            <h3 class="font-bold text-lg" style="color: ${completed ? '#10b981' : '#e0e7ff'};">${lvl.title}</h3>
+            ${completed ? '<span style="color:#10b981;font-size:18px;">✅</span>' : ''}
+          </div>
+          <p style="color: #94a3b8; font-size: 13px;">${lvl.desc}</p>
+        </div>
+        <div style="color: ${lvl.color};"><i data-lucide="chevron-left" style="width:20px;height:20px;"></i></div>
+      </div>
+    `;
+    if (!locked) {
+      card.addEventListener('click', () => startLevel(lvl.id));
+    }
+    grid.appendChild(card);
+  });
+  lucide.createIcons();
+}
+
+function startLevel(levelId) {
+  state.currentLevelId = levelId;
+  renderLesson(levelId);
+  showScreen('lesson');
+}
+
+function renderLesson(levelId) {
+  const lvl = levels.find(l => l.id === levelId);
+  const container = document.getElementById('lesson-container');
+  let html = '';
+
+  lvl.lesson.sections.forEach((sec, i) => {
+    html += `<div class="mb-6 slide-in" style="animation-delay: ${i * 0.15}s;">`;
+    html += `<h3 class="font-bold text-xl mb-3" style="color: #e0e7ff;">${sec.title}</h3>`;
+    html += `<p class="mb-4 leading-relaxed" style="color: #b4bcd0; font-size: 15px;">${sec.text}</p>`;
+
+    if (sec.visual) {
+      html += renderVisual(sec.visual);
+    }
+
+    html += `<div class="code-block mb-4"><pre style="margin:0;white-space:pre-wrap;">${sec.code}</pre></div>`;
+    html += `</div>`;
+    if (i < lvl.lesson.sections.length - 1) {
+      html += `<div style="border-top: 1px solid rgba(99,102,241,0.15); margin: 24px 0;"></div>`;
+    }
+  });
+
+  html += `<div class="text-center mt-6">
+    <button onclick="startQuiz(${levelId})" class="px-8 py-3 rounded-xl font-bold text-white text-lg transition-all hover:scale-105" style="background: linear-gradient(135deg, ${lvl.color}, ${adjustColor(lvl.color, 30)}); box-shadow: 0 4px 20px ${lvl.color}40;">
+      🎯 ابدأ الاختبار
+    </button>
+  </div>`;
+
+  container.innerHTML = html;
+  lucide.createIcons();
+}
+
+function renderVisual(vis) {
+  if (!vis) return '';
+  let html = '<div class="mb-5 p-4 rounded-xl" style="background: rgba(99,102,241,0.08); border: 1px solid rgba(99,102,241,0.15);">';
+
+  if (vis.type === 'array' || vis.type === 'array-indexed') {
+    html += '<div class="array-visual mb-2">';
+    vis.data.forEach((item, i) => {
+      html += `<div class="array-cell" style="background: linear-gradient(135deg, #4338ca, #6366f1); color: white; border: 2px solid #818cf8;">
+        ${item}
+        ${vis.type === 'array-indexed' ? `<span class="cell-index" style="color: #a5b4fc;">[${i}]</span>` : ''}
+      </div>`;
+    });
+    html += '</div>';
+    if (vis.type === 'array-indexed') html += '<div style="height: 14px;"></div>';
+  }
+
+  if (vis.type === 'array-highlight') {
+    html += '<div class="array-visual mb-2">';
+    vis.data.forEach((item, i) => {
+      const isHighlighted = i === vis.highlight;
+      html += `<div class="array-cell" style="background: ${isHighlighted ? 'linear-gradient(135deg, #059669, #10b981)' : 'linear-gradient(135deg, #4338ca, #6366f1)'}; color: white; border: 2px solid ${isHighlighted ? '#34d399' : '#818cf8'}; ${isHighlighted ? 'transform: scale(1.1); box-shadow: 0 0 15px rgba(16,185,129,0.4);' : ''}">
+        ${item}
+        <span class="cell-index" style="color: ${isHighlighted ? '#6ee7b7' : '#a5b4fc'};">[${i}]</span>
+      </div>`;
+    });
+    html += '</div>';
+    if (vis.label) html += `<p class="text-center mt-4 font-semibold" style="color: #6ee7b7; font-size: 13px; direction: ltr;">${vis.label}</p>`;
+  }
+
+  if (vis.type === 'array-filter') {
+    html += '<div class="array-visual mb-2">';
+    vis.data.forEach((item, i) => {
+      const pass = item >= vis.threshold;
+      html += `<div class="array-cell" style="background: ${pass ? 'linear-gradient(135deg, #059669, #10b981)' : 'linear-gradient(135deg, #dc2626, #ef4444)'}; color: white; border: 2px solid ${pass ? '#34d399' : '#f87171'};">
+        ${item}
+        <span class="cell-index" style="color: ${pass ? '#6ee7b7' : '#fca5a5'};">${pass ? '✅' : '❌'}</span>
+      </div>`;
+    });
+    html += '</div>';
+    html += `<p class="text-center mt-4 font-semibold" style="color: #94a3b8; font-size: 12px;">≥ ${vis.threshold} = ✅ بالغ &nbsp;|&nbsp; < ${vis.threshold} = ❌ قاصر</p>`;
+  }
+
+  if (vis.type === 'array-loop') {
+    html += `<div class="array-visual mb-2" id="loop-visual-${Date.now()}">`;
+    vis.data.forEach((item, i) => {
+      html += `<div class="array-cell loop-cell" data-idx="${i}" style="background: linear-gradient(135deg, #4338ca, #6366f1); color: white; border: 2px solid #818cf8; transition: all 0.4s ease;">
+        ${item}
+        <span class="cell-index" style="color: #a5b4fc;">[${i}]</span>
+      </div>`;
+    });
+    html += '</div>';
+  }
+
+  html += '</div>';
+  return html;
+}
+
+// ========== QUIZ ==========
+function startQuiz(levelId) {
+  state.currentLevelId = levelId;
+  state.quizIndex = 0;
+  state.quizCorrect = 0;
+  state.answered = false;
+  showScreen('quiz');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const lvl = levels.find(l => l.id === state.currentLevelId);
+  const quiz = lvl.quiz;
+  const q = quiz[state.quizIndex];
+  const container = document.getElementById('quiz-container');
+  state.answered = false;
+
+  const progress = ((state.quizIndex) / quiz.length) * 100;
+  document.getElementById('quiz-progress-bar').style.width = progress + '%';
+  document.getElementById('quiz-progress-label').textContent = `${state.quizIndex + 1} / ${quiz.length}`;
+
+  let html = `<div class="bounce-in">`;
+  html += `<h3 class="font-bold text-lg mb-4" style="color: #e0e7ff;">${q.q}</h3>`;
+  if (q.code) html += `<div class="code-block mb-5"><pre style="margin:0;white-space:pre-wrap;">${q.code}</pre></div>`;
+  html += `<div class="grid gap-3" id="options-grid">`;
+
+  q.options.forEach((opt, i) => {
+    html += `<button class="option-btn w-full text-right px-5 py-3.5 rounded-xl font-semibold text-base transition-all" style="background: rgba(99,102,241,0.08); border: 2px solid rgba(99,102,241,0.2); color: #c7d2fe;" onclick="checkAnswer(${i})" id="opt-${i}">
+      <span style="display:inline-flex;align-items:center;gap:8px;width:100%;">
+        <span style="min-width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;background:rgba(99,102,241,0.15);color:#a5b4fc;">${String.fromCharCode(65 + i)}</span>
+        <span style="direction: ltr; text-align: left; flex: 1;">${opt}</span>
+      </span>
+    </button>`;
+  });
+
+  html += `</div>`;
+  html += `<div id="hint-area" class="mt-4 hidden">
+    <button onclick="showHint()" class="text-sm font-semibold px-4 py-2 rounded-lg transition-all" style="color: #fbbf24; background: rgba(251,191,36,0.1);">💡 أحتاج تلميح</button>
+    <p id="hint-text" class="hidden mt-2 text-sm px-4 py-2 rounded-lg" style="color: #fbbf24; background: rgba(251,191,36,0.08); border: 1px solid rgba(251,191,36,0.2);"></p>
+  </div>`;
+  html += `</div>`;
+
+  container.innerHTML = html;
+  setTimeout(() => { document.getElementById('hint-area').classList.remove('hidden'); }, 500);
+}
+
+function showHint() {
+  const lvl = levels.find(l => l.id === state.currentLevelId);
+  const q = lvl.quiz[state.quizIndex];
+  const hintText = document.getElementById('hint-text');
+  hintText.textContent = '💡 ' + q.hint;
+  hintText.classList.remove('hidden');
+}
+
+function checkAnswer(selected) {
+  if (state.answered) return;
+  state.answered = true;
+
+  const lvl = levels.find(l => l.id === state.currentLevelId);
+  const q = lvl.quiz[state.quizIndex];
+  const isCorrect = selected === q.correct;
+
+  const selectedBtn = document.getElementById('opt-' + selected);
+  const correctBtn = document.getElementById('opt-' + q.correct);
+
+  if (isCorrect) {
+    selectedBtn.classList.add('correct');
+    state.quizCorrect++;
+    state.streak++;
+    let xpGain = 25 + (state.streak > 2 ? 10 : 0);
+    state.xp += xpGain;
+    showToast(`+${xpGain} XP 🎉`, '#059669');
+    spawnConfetti();
+  } else {
+    selectedBtn.classList.add('wrong');
+    correctBtn.classList.add('correct');
+    state.streak = 0;
+    showToast('حاول مرة ثانية! 💪', '#ef4444');
+  }
+
+  updateStats();
+
+  setTimeout(() => {
+    state.quizIndex++;
+    if (state.quizIndex < lvl.quiz.length) {
+      renderQuestion();
+    } else {
+      showResults();
+    }
+  }, 1500);
+}
+
+function showResults() {
+  const lvl = levels.find(l => l.id === state.currentLevelId);
+  const total = lvl.quiz.length;
+  const correct = state.quizCorrect;
+  const pct = Math.round((correct / total) * 100);
+  const passed = pct >= 75;
+
+  if (passed && !state.completedLevels.includes(lvl.id)) {
+    state.completedLevels.push(lvl.id);
+  }
+
+  showScreen('results');
+  const container = document.getElementById('results-container');
+
+  const emoji = pct === 100 ? '🏆' : pct >= 75 ? '🎉' : pct >= 50 ? '👍' : '💪';
+  const msg = pct === 100 ? 'ممتاز! درجة كاملة!' : pct >= 75 ? 'أحسنت! نجحت!' : pct >= 50 ? 'جيد، حاول مرة ثانية!' : 'لا تستسلم، راجع الدرس!';
+
+  container.innerHTML = `
+    <div class="bounce-in">
+      <div class="text-6xl mb-4">${emoji}</div>
+      <h2 class="text-2xl font-black mb-2" style="color: #e0e7ff;">${msg}</h2>
+      <p class="mb-6" style="color: #94a3b8;">حصلت على ${correct} من ${total} إجابات صحيحة (${pct}%)</p>
+      <div class="mb-6 mx-auto" style="max-width: 200px;">
+        <div class="rounded-full overflow-hidden" style="height: 10px; background: rgba(99,102,241,0.15);">
+          <div class="progress-fill rounded-full" style="height: 100%; width: ${pct}%; background: ${passed ? 'linear-gradient(90deg, #059669, #10b981)' : 'linear-gradient(90deg, #f97316, #fb923c)'};"></div>
+        </div>
+      </div>
+      <div class="flex gap-3 justify-center flex-wrap">
+        ${!passed ? `<button onclick="startQuiz(${lvl.id})" class="px-6 py-3 rounded-xl font-bold text-white transition-all hover:scale-105" style="background: linear-gradient(135deg, #f97316, #fb923c);">🔄 حاول مرة ثانية</button>` : ''}
+        <button onclick="goBack()" class="px-6 py-3 rounded-xl font-bold text-white transition-all hover:scale-105" style="background: linear-gradient(135deg, #6366f1, #8b5cf6);">📚 العودة للمراحل</button>
+      </div>
+    </div>
+  `;
+}
+
+// ========== HELPERS ==========
+function goBack() {
+  showScreen('levels');
+  renderLevels();
+}
+
+function updateStats() {
+  document.getElementById('xp-display').textContent = state.xp;
+  document.getElementById('streak-display').textContent = state.streak;
+  const lvl = Math.floor(state.xp / 100) + 1;
+  state.level = lvl;
+  document.getElementById('level-badge').textContent = lvl;
+  const xpInLevel = state.xp % 100;
+  document.getElementById('xp-bar').style.width = xpInLevel + '%';
+  document.getElementById('xp-progress-text').textContent = `${xpInLevel} / 100 XP`;
+}
+
+function showToast(msg, color) {
+  const toast = document.createElement('div');
+  toast.className = 'toast-msg';
+  toast.style.background = color;
+  toast.style.color = 'white';
+  toast.textContent = msg;
+  document.getElementById('toast-container').appendChild(toast);
+  setTimeout(() => toast.remove(), 2500);
+}
+
+function spawnConfetti() {
+  const emojis = ['🎉', '⭐', '✨', '💫', '🌟'];
+  for (let i = 0; i < 8; i++) {
+    const span = document.createElement('span');
+    span.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    span.style.cssText = `position:fixed;top:${20 + Math.random()*30}%;left:${10 + Math.random()*80}%;font-size:${20 + Math.random()*16}px;z-index:999;pointer-events:none;animation:confetti-fall ${1 + Math.random()}s ease-out forwards;animation-delay:${Math.random()*0.3}s;`;
+    document.body.appendChild(span);
+    setTimeout(() => span.remove(), 2000);
+  }
+}
+
+// Create subtle stars
+function createStars() {
+  const bg = document.getElementById('stars-bg');
+  for (let i = 0; i < 40; i++) {
+    const star = document.createElement('div');
+    star.style.cssText = `position:absolute;width:${1+Math.random()*2}px;height:${1+Math.random()*2}px;background:rgba(165,180,252,${0.2+Math.random()*0.4});border-radius:50%;top:${Math.random()*100}%;left:${Math.random()*100}%;animation:pulse-glow ${3+Math.random()*4}s ease-in-out infinite;animation-delay:${Math.random()*3}s;`;
+    bg.appendChild(star);
+  }
+}
+
+// ========== INIT ==========
+createStars();
+renderLevels();
+updateStats();
+lucide.createIcons();
+</script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9ea1ccfee127b870',t:'MTc3NTgyNDYyNC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
